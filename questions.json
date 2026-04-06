@@ -4,7 +4,7 @@
     "question": "Where is the Strait of Hormuz?",
     "answer": { "lat": 26.56, "lng": 56.25 },
     "tolerance_km": 150,
-    "explanation": "Separates Iran from Oman/UAE. ~21% of global oil passes through here daily.",
+    "explanation": "Separates Iran from Oman/UAE. About 21% of global petroleum liquids pass through this narrow strait daily, making it the world's most important oil chokepoint.",
     "zoom": 3
   },
   {
@@ -13,15 +13,283 @@
     "highlight": { "lat": 26.56, "lng": 56.25 },
     "choices": ["~5%", "~21%", "~45%", "~60%"],
     "correct": 1,
-    "explanation": "About 21% of global petroleum liquids pass through daily.",
+    "explanation": "About 21% of global petroleum liquids pass through the Strait of Hormuz daily. Iran has repeatedly threatened to close the strait during geopolitical tensions.",
     "zoom": 5
   },
   {
-    "id": 3, "category": "conflicts", "type": "point", "difficulty": 1,
+    "id": 3, "category": "chokepoints", "type": "point", "difficulty": 2,
+    "question": "Where is the Strait of Malacca?",
+    "answer": { "lat": 2.5, "lng": 101.0 },
+    "tolerance_km": 150,
+    "explanation": "Between Malaysia and Indonesia, this is the shortest sea route between the Indian and Pacific Oceans. Over 100,000 vessels transit annually, carrying about 25% of all traded goods.",
+    "zoom": 3
+  },
+  {
+    "id": 4, "category": "chokepoints", "type": "multiple_choice", "difficulty": 2,
+    "question": "Which three countries border the Strait of Malacca?",
+    "highlight": { "lat": 2.5, "lng": 101.0 },
+    "choices": ["Thailand, Vietnam, Philippines", "Singapore, Malaysia, Indonesia", "Myanmar, Thailand, Malaysia", "Brunei, Malaysia, Philippines"],
+    "correct": 1,
+    "explanation": "Singapore, Malaysia, and Indonesia share control of this strait. At its narrowest point near Singapore, it is only 2.8 km wide, making it vulnerable to piracy and blockade.",
+    "zoom": 5
+  },
+  {
+    "id": 5, "category": "chokepoints", "type": "point", "difficulty": 1,
+    "question": "Where is the Suez Canal?",
+    "answer": { "lat": 30.58, "lng": 32.34 },
+    "tolerance_km": 100,
+    "explanation": "Connects the Mediterranean to the Red Sea through Egypt. About 12% of global trade transits this canal, and its 2021 blockage by the Ever Given cost an estimated $9.6 billion per day in held-up trade.",
+    "zoom": 3
+  },
+  {
+    "id": 6, "category": "chokepoints", "type": "point", "difficulty": 1,
+    "question": "Where is the Panama Canal?",
+    "answer": { "lat": 9.08, "lng": -79.68 },
+    "tolerance_km": 100,
+    "explanation": "Connects the Atlantic and Pacific Oceans through Panama. About 5% of global maritime trade passes through its locks, and droughts in 2023-24 forced severe transit restrictions, exposing climate vulnerability.",
+    "zoom": 3
+  },
+  {
+    "id": 7, "category": "chokepoints", "type": "multiple_choice", "difficulty": 2,
+    "question": "Why was traffic through the Panama Canal severely restricted in 2023-2024?",
+    "highlight": { "lat": 9.08, "lng": -79.68 },
+    "choices": ["A military conflict closed the canal", "Drought reduced water levels in Gatun Lake", "A container ship ran aground", "Earthquake damage to lock infrastructure"],
+    "correct": 1,
+    "explanation": "Record drought lowered Gatun Lake, which supplies the water for the canal's lock system. Daily transits were cut from ~36 to ~24, costing Panama hundreds of millions in toll revenue.",
+    "zoom": 5
+  },
+  {
+    "id": 8, "category": "chokepoints", "type": "point", "difficulty": 2,
+    "question": "Where is the Bosporus Strait?",
+    "answer": { "lat": 41.12, "lng": 29.05 },
+    "tolerance_km": 100,
+    "explanation": "Divides Istanbul and connects the Black Sea to the Mediterranean via the Sea of Marmara. Turkey controls this strait, giving it leverage over Russia's Black Sea fleet access under the 1936 Montreux Convention.",
+    "zoom": 3
+  },
+  {
+    "id": 9, "category": "chokepoints", "type": "multiple_choice", "difficulty": 3,
+    "question": "The 1936 Montreux Convention governs warship passage through which strait?",
+    "highlight": { "lat": 41.12, "lng": 29.05 },
+    "choices": ["Strait of Gibraltar", "Strait of Hormuz", "Bosporus Strait", "Strait of Malacca"],
+    "correct": 2,
+    "explanation": "The Montreux Convention gives Turkey control over warship transit through the Bosporus and Dardanelles. Turkey invoked it in 2022 to restrict Russian naval reinforcements during the Ukraine war.",
+    "zoom": 5
+  },
+  {
+    "id": 10, "category": "chokepoints", "type": "point", "difficulty": 3,
+    "question": "Where is the GIUK Gap?",
+    "answer": { "lat": 63.0, "lng": -15.0 },
+    "tolerance_km": 250,
+    "explanation": "The Greenland-Iceland-UK Gap is a key NATO surveillance zone for detecting Russian submarines entering the North Atlantic. During the Cold War, the US maintained extensive sonar arrays (SOSUS) across this passage.",
+    "zoom": 3
+  },
+  {
+    "id": 11, "category": "chokepoints", "type": "point", "difficulty": 2,
+    "question": "Where is the Bab el-Mandeb strait?",
+    "answer": { "lat": 12.58, "lng": 43.33 },
+    "tolerance_km": 150,
+    "explanation": "Between Yemen and Djibouti, this 29km-wide strait controls access to the Red Sea and thus the Suez Canal. Houthi attacks on shipping here since 2023 forced major carriers to reroute around Africa, adding 10-14 days to voyages.",
+    "zoom": 3
+  },
+  {
+    "id": 12, "category": "chokepoints", "type": "point", "difficulty": 1,
+    "question": "Where is the Taiwan Strait?",
+    "answer": { "lat": 24.5, "lng": 119.5 },
+    "tolerance_km": 150,
+    "explanation": "The 180km-wide strait between Taiwan and mainland China. Taiwan produces over 90% of the world's most advanced semiconductors (TSMC), making this strait arguably the most economically critical waterway on Earth.",
+    "zoom": 3
+  },
+  {
+    "id": 13, "category": "chokepoints", "type": "multiple_choice", "difficulty": 1,
+    "question": "What makes the Taiwan Strait uniquely important to the global economy?",
+    "highlight": { "lat": 24.5, "lng": 119.5 },
+    "choices": ["It carries 30% of global oil shipments", "Taiwan produces over 90% of advanced semiconductors", "It is the only route between the Pacific and Indian Oceans", "Major undersea internet cables cross here exclusively"],
+    "correct": 1,
+    "explanation": "TSMC in Taiwan fabricates over 90% of the world's most advanced chips (sub-7nm). A blockade or invasion would cripple global electronics, automotive, and AI industries simultaneously.",
+    "zoom": 5
+  },
+  {
+    "id": 14, "category": "chokepoints", "type": "point", "difficulty": 2,
+    "question": "Where are the Danish Straits?",
+    "answer": { "lat": 55.7, "lng": 11.0 },
+    "tolerance_km": 150,
+    "explanation": "The Oresund, Great Belt, and Little Belt connect the Baltic Sea to the North Sea via the Kattegat. These straits are the only maritime exit for Russia's Baltic Fleet and for the Nord Stream gas pipelines (sabotaged in 2022).",
+    "zoom": 3
+  },
+  {
+    "id": 15, "category": "chokepoints", "type": "point", "difficulty": 1,
+    "question": "Where is the Strait of Gibraltar?",
+    "answer": { "lat": 35.96, "lng": -5.5 },
+    "tolerance_km": 100,
+    "explanation": "Only 14km wide at its narrowest, this strait separates Europe from Africa and connects the Mediterranean to the Atlantic. Spain and Morocco flank it, with the British territory of Gibraltar on the northern side.",
+    "zoom": 3
+  },
+  {
+    "id": 16, "category": "conflicts", "type": "point", "difficulty": 2,
+    "question": "Where is the Line of Control in Kashmir?",
+    "answer": { "lat": 34.5, "lng": 74.5 },
+    "tolerance_km": 150,
+    "explanation": "The de facto border between Indian- and Pakistani-administered Kashmir, two nuclear-armed neighbors. The dispute dates to 1947 partition and has triggered three wars, with ~700,000 Indian troops stationed in the region.",
+    "zoom": 3
+  },
+  {
+    "id": 17, "category": "conflicts", "type": "point", "difficulty": 2,
+    "question": "Where are the Golan Heights?",
+    "answer": { "lat": 33.0, "lng": 35.8 },
+    "tolerance_km": 100,
+    "explanation": "A strategic plateau Israel captured from Syria in the 1967 Six-Day War. It overlooks northern Israel and provides about one-third of Israel's water supply from the Sea of Galilee watershed.",
+    "zoom": 4
+  },
+  {
+    "id": 18, "category": "conflicts", "type": "multiple_choice", "difficulty": 2,
+    "question": "How many countries have overlapping claims in the South China Sea's Spratly Islands?",
+    "highlight": { "lat": 10.0, "lng": 114.0 },
+    "choices": ["3", "4", "6", "8"],
+    "correct": 2,
+    "explanation": "China, Taiwan, Vietnam, the Philippines, Malaysia, and Brunei all claim parts of the Spratlys. China has built artificial islands with military runways, despite a 2016 international tribunal ruling against its claims.",
+    "zoom": 5
+  },
+  {
+    "id": 19, "category": "conflicts", "type": "point", "difficulty": 1,
+    "question": "Where is Crimea?",
+    "answer": { "lat": 45.3, "lng": 34.0 },
+    "tolerance_km": 100,
+    "explanation": "A peninsula in the Black Sea that Russia annexed from Ukraine in 2014 after a disputed referendum. It hosts Russia's Sevastopol naval base, home to the Black Sea Fleet since the 18th century.",
+    "zoom": 3
+  },
+  {
+    "id": 20, "category": "conflicts", "type": "point", "difficulty": 2,
+    "question": "Where is the Donbas region?",
+    "answer": { "lat": 48.0, "lng": 38.5 },
+    "tolerance_km": 150,
+    "explanation": "Eastern Ukraine's industrial heartland (Donetsk and Luhansk oblasts). Russia-backed separatists seized parts in 2014, and Russia launched a full-scale invasion in February 2022, making it the largest European ground war since 1945.",
+    "zoom": 3
+  },
+  {
+    "id": 21, "category": "conflicts", "type": "point", "difficulty": 1,
     "question": "Where is the Korean DMZ?",
     "answer": { "lat": 38.32, "lng": 127.0 },
     "tolerance_km": 100,
-    "explanation": "The 250km-wide demilitarized zone between North and South Korea, established in 1953.",
+    "explanation": "The 250km-long demilitarized zone between North and South Korea, established by the 1953 armistice. No peace treaty was ever signed, so the two Koreas are technically still at war after 70+ years.",
     "zoom": 3
+  },
+  {
+    "id": 22, "category": "conflicts", "type": "multiple_choice", "difficulty": 3,
+    "question": "What happened in Nagorno-Karabakh in September 2023?",
+    "highlight": { "lat": 39.8, "lng": 46.7 },
+    "choices": ["A peace treaty was signed between Armenia and Azerbaijan", "Azerbaijan launched an offensive and the entire Armenian population fled", "Russia deployed peacekeepers to enforce a ceasefire", "Armenia recaptured the territory after a brief war"],
+    "correct": 1,
+    "explanation": "Azerbaijan's 24-hour offensive led to the exodus of virtually all 120,000 ethnic Armenians from the enclave, ending a centuries-old Armenian presence. The displaced population resettled in Armenia.",
+    "zoom": 5
+  },
+  {
+    "id": 23, "category": "conflicts", "type": "point", "difficulty": 3,
+    "question": "Where is Western Sahara?",
+    "answer": { "lat": 24.5, "lng": -13.0 },
+    "tolerance_km": 200,
+    "explanation": "Often called Africa's last colony. Morocco controls most of the territory since Spain withdrew in 1975, while the Polisario Front (backed by Algeria) seeks independence. The UN has maintained a ceasefire mission (MINURSO) since 1991.",
+    "zoom": 3
+  },
+  {
+    "id": 24, "category": "conflicts", "type": "multiple_choice", "difficulty": 2,
+    "question": "Why is the Somali coast strategically important?",
+    "highlight": { "lat": 5.0, "lng": 48.0 },
+    "choices": ["It contains major offshore oil reserves", "It sits along one of the world's busiest shipping lanes near the Gulf of Aden", "It is the location of a major US naval base", "It controls freshwater access to East Africa"],
+    "correct": 1,
+    "explanation": "The Somali coast flanks the Gulf of Aden, through which ships transit between the Suez Canal and the Indian Ocean. State collapse enabled piracy that peaked around 2011, prompting international naval patrols that continue today.",
+    "zoom": 5
+  },
+  {
+    "id": 25, "category": "conflicts", "type": "point", "difficulty": 2,
+    "question": "Where are the Falkland Islands?",
+    "answer": { "lat": -51.75, "lng": -59.0 },
+    "tolerance_km": 150,
+    "explanation": "A British Overseas Territory in the South Atlantic that Argentina invaded in 1982, triggering a 74-day war. Britain retook the islands at the cost of 255 British and 649 Argentine lives. Argentina still claims sovereignty.",
+    "zoom": 3
+  },
+  {
+    "id": 26, "category": "resources", "type": "point", "difficulty": 3,
+    "question": "Where is the Ghawar oil field?",
+    "answer": { "lat": 25.4, "lng": 49.6 },
+    "tolerance_km": 100,
+    "explanation": "In eastern Saudi Arabia, Ghawar is the world's largest conventional oil field, producing about 3.8 million barrels per day. Discovered in 1948, it alone produces more oil than most countries.",
+    "zoom": 3
+  },
+  {
+    "id": 27, "category": "resources", "type": "multiple_choice", "difficulty": 2,
+    "question": "What was the Permian Basin's role in reshaping global energy markets?",
+    "highlight": { "lat": 31.9, "lng": -102.1 },
+    "choices": ["It was the site of the first commercial nuclear reactor", "Hydraulic fracturing there made the US the world's largest oil producer", "It contains the world's largest natural gas reserve", "It pioneered offshore deepwater drilling"],
+    "correct": 1,
+    "explanation": "The shale revolution in the Permian Basin (Texas/New Mexico) made the US the world's largest oil producer by 2018, surpassing Saudi Arabia and Russia. It produces over 6 million barrels per day.",
+    "zoom": 5
+  },
+  {
+    "id": 28, "category": "resources", "type": "point", "difficulty": 2,
+    "question": "Where is the Lithium Triangle?",
+    "answer": { "lat": -23.5, "lng": -67.5 },
+    "tolerance_km": 250,
+    "explanation": "The border region of Chile, Bolivia, and Argentina holds over 50% of the world's known lithium reserves in salt flats (salares). Lithium is essential for EV batteries, making this region central to the clean energy transition.",
+    "zoom": 3
+  },
+  {
+    "id": 29, "category": "resources", "type": "multiple_choice", "difficulty": 3,
+    "question": "What percentage of global rare earth element production comes from China?",
+    "highlight": { "lat": 41.8, "lng": 110.0 },
+    "choices": ["About 25%", "About 40%", "About 60%", "About 85%"],
+    "correct": 2,
+    "explanation": "China produces about 60% of the world's rare earth elements, with the Bayan Obo mine in Inner Mongolia being the single largest source. These elements are critical for electronics, wind turbines, and military systems.",
+    "zoom": 5
+  },
+  {
+    "id": 30, "category": "resources", "type": "point", "difficulty": 3,
+    "question": "Where is the Northern Sea Route?",
+    "answer": { "lat": 72.0, "lng": 120.0 },
+    "tolerance_km": 300,
+    "explanation": "An Arctic shipping route along Russia's northern coast that connects the Atlantic to the Pacific. As sea ice retreats due to climate change, transit has grown from 4 ships in 2010 to over 90 in 2023, cutting Europe-Asia shipping by 40% versus Suez.",
+    "zoom": 3
+  },
+  {
+    "id": 31, "category": "resources", "type": "point", "difficulty": 2,
+    "question": "Where is the Cape of Good Hope?",
+    "answer": { "lat": -34.35, "lng": 18.47 },
+    "tolerance_km": 150,
+    "explanation": "The southern tip of Africa, used as an alternate shipping route when the Suez Canal is disrupted. After Houthi attacks in the Red Sea began in 2023, many carriers rerouted here, adding 10-14 days and ~$1M in fuel costs per voyage.",
+    "zoom": 3
+  },
+  {
+    "id": 32, "category": "resources", "type": "multiple_choice", "difficulty": 3,
+    "question": "What makes the Svalbard archipelago geopolitically unique?",
+    "highlight": { "lat": 78.2, "lng": 15.6 },
+    "choices": ["It is the only demilitarized zone in the Arctic", "A 1920 treaty gives all signatories equal rights to exploit its resources", "It is jointly governed by Norway and Russia", "It hosts the world's largest military base above the Arctic Circle"],
+    "correct": 1,
+    "explanation": "The 1920 Svalbard Treaty grants Norway sovereignty but gives all 46 signatory nations equal rights to commercial activities. Russia maintains a coal-mining settlement (Barentsburg) there, creating a unique Arctic geopolitical situation.",
+    "zoom": 5
+  },
+  {
+    "id": 33, "category": "resources", "type": "multiple_choice", "difficulty": 2,
+    "question": "What share of global cobalt production comes from the Democratic Republic of Congo?",
+    "highlight": { "lat": -6.0, "lng": 26.0 },
+    "choices": ["About 30%", "About 50%", "About 70%", "About 90%"],
+    "correct": 2,
+    "explanation": "The DRC produces about 70% of the world's cobalt, essential for lithium-ion batteries. Much mining involves artisanal labor with serious human rights concerns, and China controls about 80% of cobalt refining globally.",
+    "zoom": 5
+  },
+  {
+    "id": 34, "category": "resources", "type": "point", "difficulty": 3,
+    "question": "Where is the Caspian Sea?",
+    "answer": { "lat": 41.7, "lng": 50.7 },
+    "tolerance_km": 200,
+    "explanation": "The world's largest enclosed body of water, bordered by Russia, Kazakhstan, Turkmenistan, Iran, and Azerbaijan. Its legal status (sea vs. lake) affects how its estimated 48 billion barrels of oil and 292 trillion cubic feet of gas are divided.",
+    "zoom": 3
+  },
+  {
+    "id": 35, "category": "resources", "type": "multiple_choice", "difficulty": 3,
+    "question": "The Kirkuk-Ceyhan pipeline carries oil from which country to Turkey?",
+    "highlight": { "lat": 37.0, "lng": 40.0 },
+    "choices": ["Iran", "Iraq", "Saudi Arabia", "Azerbaijan"],
+    "correct": 1,
+    "explanation": "The 970km Kirkuk-Ceyhan pipeline carries Iraqi crude oil to Turkey's Mediterranean port of Ceyhan. It has been a frequent target of sabotage and a bargaining chip in Iraq-Kurdistan-Turkey relations.",
+    "zoom": 5
   }
 ]
