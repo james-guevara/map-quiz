@@ -194,6 +194,55 @@
         let state = 'asking'; // 'asking' | 'answered'
         let mapLayers = []; // markers/lines to clear between questions
         let activeCategory = 'all';
+        let score = 0;
+        let streak = 0; // 0 = x1, 1 = x2, 2 = x3 (capped)
+        let bestStreak = 0;
+        let questionsCorrect = 0;
+
+        const scoreValueEl = document.getElementById('score-value');
+        const streakValueEl = document.getElementById('streak-value');
+
+        function updateScoreDisplay() {
+            scoreValueEl.textContent = score;
+            streakValueEl.textContent = `x${streak + 1}`;
+        }
+
+        function resetScore() {
+            score = 0;
+            streak = 0;
+            bestStreak = 0;
+            questionsCorrect = 0;
+            updateScoreDisplay();
+        }
+
+        function addScore(basePoints, isCorrect) {
+            if (isCorrect) {
+                const multiplier = streak + 1;
+                const earned = basePoints * multiplier;
+                score += earned;
+                questionsCorrect++;
+                streak = Math.min(streak + 1, 2); // cap at x3 (index 2)
+                if (streak > bestStreak) bestStreak = streak;
+                updateScoreDisplay();
+                return { earned, multiplier };
+            } else {
+                streak = 0;
+                updateScoreDisplay();
+                return { earned: 0, multiplier: 1 };
+            }
+        }
+
+        function maxPossibleScore() {
+            let maxScore = 0;
+            let simStreak = 0; // mirrors the streak variable: 0=x1, 1=x2, 2=x3
+            for (const q of questions) {
+                const base = q.type === 'point' ? 3 : 2;
+                const multiplier = simStreak + 1;
+                maxScore += base * multiplier;
+                simStreak = Math.min(simStreak + 1, 2);
+            }
+            return maxScore;
+        }
 
         const questionText = document.getElementById('question-text');
         const mcButtons = document.getElementById('mc-buttons');
@@ -230,10 +279,24 @@
         // Show a question by index
         function showQuestion(index) {
             if (index >= questions.length) {
-                questionText.textContent = 'Quiz complete!';
-                mcButtons.classList.add('hidden');
-                feedback.classList.remove('visible');
                 clearMapLayers();
+                mcButtons.classList.add('hidden');
+                const maxScore = maxPossibleScore();
+                questionText.innerHTML = `<strong>Quiz Complete!</strong>`;
+                feedbackText.innerHTML = [
+                    `<strong>Score:</strong> ${score} / ${maxScore}`,
+                    `<strong>Correct:</strong> ${questionsCorrect} / ${questions.length}`,
+                    `<strong>Best Streak:</strong> x${bestStreak + 1}`,
+                ].join('<br>');
+                nextBtn.textContent = 'Play Again';
+                nextBtn.onclick = function() {
+                    nextBtn.textContent = 'Next Question';
+                    nextBtn.onclick = null;
+                    resetScore();
+                    filterQuestions(activeCategory);
+                    showQuestion(0);
+                };
+                feedback.classList.add('visible');
                 state = 'answered';
                 return;
             }
@@ -317,17 +380,22 @@
             ).addTo(map);
             mapLayers.push(line);
 
-            // Feedback text
+            // Feedback text + scoring
             const toleranceM = q.tolerance_km * 1000;
-            let result;
+            let result, basePoints, isCorrect;
             if (distanceM <= toleranceM * 0.25) {
+                basePoints = 3; isCorrect = true;
                 result = `Bullseye! You were ${distanceKm} km away.`;
             } else if (distanceM <= toleranceM) {
+                basePoints = 1; isCorrect = true;
                 result = `Close! You were ${distanceKm} km away.`;
             } else {
+                basePoints = 0; isCorrect = false;
                 result = `Not quite. You were ${distanceKm} km away.`;
             }
-            feedbackText.innerHTML = `<strong>${result}</strong><br>${q.explanation}`;
+            const { earned, multiplier } = addScore(basePoints, isCorrect);
+            const pointsMsg = isCorrect ? ` (+${basePoints} × x${multiplier} = ${earned} pts)` : '';
+            feedbackText.innerHTML = `<strong>${result}</strong>${pointsMsg}<br>${q.explanation}`;
             feedback.classList.add('visible');
 
             // Fly to show both markers
@@ -344,7 +412,8 @@
 
                 state = 'answered';
 
-                if (i === q.correct) {
+                const isCorrect = (i === q.correct);
+                if (isCorrect) {
                     btn.classList.add('correct');
                 } else {
                     btn.classList.add('wrong');
@@ -354,13 +423,16 @@
                 // Disable all buttons
                 mcBtns.forEach(b => b.disabled = true);
 
-                feedbackText.innerHTML = q.explanation;
+                const { earned, multiplier } = addScore(isCorrect ? 2 : 0, isCorrect);
+                const pointsMsg = isCorrect ? ` (+2 × x${multiplier} = ${earned} pts)` : '';
+                feedbackText.innerHTML = (isCorrect ? '<strong>Correct!</strong>' : '<strong>Wrong.</strong>') + pointsMsg + '<br>' + q.explanation;
                 feedback.classList.add('visible');
             });
         });
 
-        // Next Question button
-        nextBtn.addEventListener('click', function() {
+        // Next Question button (default handler; Play Again overrides via onclick)
+        nextBtn.addEventListener('click', function(e) {
+            if (nextBtn.onclick) return; // let the onclick handler (Play Again) take over
             currentIndex++;
             showQuestion(currentIndex);
         });
@@ -371,6 +443,7 @@
                 document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
                 this.classList.add('active');
                 activeCategory = this.dataset.category;
+                resetScore();
                 filterQuestions(activeCategory);
                 showQuestion(0);
             });
