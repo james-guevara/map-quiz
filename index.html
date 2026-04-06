@@ -33,12 +33,19 @@
             padding: 24px;
             color: #fff;
         }
+        #question-counter {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.45);
+            text-align: center;
+            margin-bottom: 8px;
+        }
         #question-text {
             font-size: 1.25rem;
             font-weight: 600;
             line-height: 1.4;
             margin-bottom: 16px;
             text-align: center;
+            transition: opacity 0.2s ease;
         }
 
         /* --- Multiple Choice Buttons --- */
@@ -67,9 +74,12 @@
         #feedback {
             margin-top: 16px;
             text-align: center;
-            display: none;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: opacity 0.2s ease, max-height 0.2s ease;
         }
-        #feedback.visible { display: block; }
+        #feedback.visible { opacity: 1; max-height: 300px; }
         #feedback-text {
             font-size: 0.95rem;
             line-height: 1.5;
@@ -133,6 +143,12 @@
         .cat-pill:hover { color: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.25); }
         .cat-pill.active { color: #fff; border-color: rgba(59, 130, 246, 0.6); background: rgba(59, 130, 246, 0.2); }
 
+        /* --- Crosshair cursor for point-to-it questions --- */
+        #map.crosshair-cursor { cursor: crosshair; }
+
+        /* --- Smaller attribution --- */
+        .leaflet-control-attribution { font-size: 0.65rem; opacity: 0.5; }
+
         /* --- Pulsing highlight marker --- */
         @keyframes pulse-ring {
             0% { stroke-opacity: 0.6; r: 12; }
@@ -161,6 +177,7 @@
     <!-- Question Panel -->
     <div id="question-panel">
         <div id="question-panel-inner">
+            <div id="question-counter"></div>
             <div id="question-text"></div>
             <div id="mc-buttons" class="hidden">
                 <button class="mc-btn"></button>
@@ -244,7 +261,9 @@
             return maxScore;
         }
 
+        const questionCounter = document.getElementById('question-counter');
         const questionText = document.getElementById('question-text');
+        const mapEl = document.getElementById('map');
         const mcButtons = document.getElementById('mc-buttons');
         const mcBtns = document.querySelectorAll('.mc-btn');
         const feedback = document.getElementById('feedback');
@@ -281,6 +300,8 @@
             if (index >= questions.length) {
                 clearMapLayers();
                 mcButtons.classList.add('hidden');
+                mapEl.classList.remove('crosshair-cursor');
+                questionCounter.textContent = '';
                 const maxScore = maxPossibleScore();
                 questionText.innerHTML = `<strong>Quiz Complete!</strong>`;
                 feedbackText.innerHTML = [
@@ -307,6 +328,7 @@
             // Clear previous state
             clearMapLayers();
             feedback.classList.remove('visible');
+            questionCounter.textContent = `${index + 1} / ${questions.length}`;
             questionText.textContent = q.question;
 
             // Reset MC buttons
@@ -317,9 +339,11 @@
 
             if (q.type === 'point') {
                 mcButtons.classList.add('hidden');
+                mapEl.classList.add('crosshair-cursor');
                 // Reset to neutral world view at the question's zoom
                 map.flyTo([20, 30], q.zoom || 3);
             } else if (q.type === 'multiple_choice') {
+                mapEl.classList.remove('crosshair-cursor');
                 mcButtons.classList.remove('hidden');
                 // Populate buttons
                 q.choices.forEach((choice, i) => {
@@ -348,6 +372,7 @@
             if (!q || q.type !== 'point') return;
 
             state = 'answered';
+            mapEl.classList.remove('crosshair-cursor');
             const clickLatLng = e.latlng;
             const answerLatLng = L.latLng(q.answer.lat, q.answer.lng);
             const distanceM = clickLatLng.distanceTo(answerLatLng);
