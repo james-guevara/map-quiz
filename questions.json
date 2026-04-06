@@ -11,8 +11,8 @@
     "id": 2, "category": "chokepoints", "type": "multiple_choice", "difficulty": 1,
     "question": "What percentage of global oil trade passes through the Strait of Hormuz?",
     "highlight": { "lat": 26.56, "lng": 56.25 },
-    "choices": ["~5%", "~21%", "~45%", "~60%"],
-    "correct": 1,
+    "choices": ["~5%", "~45%", "~21%", "~60%"],
+    "correct": 2,
     "explanation": "About 21% of global petroleum liquids pass through the Strait of Hormuz daily. Iran has repeatedly threatened to close the strait during geopolitical tensions.",
     "zoom": 5
   },
@@ -28,8 +28,8 @@
     "id": 4, "category": "chokepoints", "type": "multiple_choice", "difficulty": 2,
     "question": "Which three countries border the Strait of Malacca?",
     "highlight": { "lat": 2.5, "lng": 101.0 },
-    "choices": ["Thailand, Vietnam, Philippines", "Singapore, Malaysia, Indonesia", "Myanmar, Thailand, Malaysia", "Brunei, Malaysia, Philippines"],
-    "correct": 1,
+    "choices": ["Thailand, Vietnam, Philippines", "Myanmar, Thailand, Malaysia", "Brunei, Malaysia, Philippines", "Singapore, Malaysia, Indonesia"],
+    "correct": 3,
     "explanation": "Singapore, Malaysia, and Indonesia share control of this strait. At its narrowest point near Singapore, it is only 2.8 km wide, making it vulnerable to piracy and blockade.",
     "zoom": 5
   },
@@ -53,8 +53,8 @@
     "id": 7, "category": "chokepoints", "type": "multiple_choice", "difficulty": 2,
     "question": "Why was traffic through the Panama Canal severely restricted in 2023-2024?",
     "highlight": { "lat": 9.08, "lng": -79.68 },
-    "choices": ["A military conflict closed the canal", "Drought reduced water levels in Gatun Lake", "A container ship ran aground", "Earthquake damage to lock infrastructure"],
-    "correct": 1,
+    "choices": ["A military conflict closed the canal", "A container ship ran aground", "Earthquake damage to lock infrastructure", "Drought reduced water levels in Gatun Lake"],
+    "correct": 3,
     "explanation": "Record drought lowered Gatun Lake, which supplies the water for the canal's lock system. Daily transits were cut from ~36 to ~24, costing Panama hundreds of millions in toll revenue.",
     "zoom": 5
   },
@@ -103,8 +103,8 @@
     "id": 13, "category": "chokepoints", "type": "multiple_choice", "difficulty": 1,
     "question": "What makes the Taiwan Strait uniquely important to the global economy?",
     "highlight": { "lat": 24.5, "lng": 119.5 },
-    "choices": ["It carries 30% of global oil shipments", "Taiwan produces over 90% of advanced semiconductors", "It is the only route between the Pacific and Indian Oceans", "Major undersea internet cables cross here exclusively"],
-    "correct": 1,
+    "choices": ["It carries 30% of global oil shipments", "It is the only route between the Pacific and Indian Oceans", "Major undersea internet cables cross here exclusively", "Taiwan produces over 90% of advanced semiconductors"],
+    "correct": 3,
     "explanation": "TSMC in Taiwan fabricates over 90% of the world's most advanced chips (sub-7nm). A blockade or invasion would cripple global electronics, automotive, and AI industries simultaneously.",
     "zoom": 5
   },
@@ -219,8 +219,8 @@
     "id": 27, "category": "resources", "type": "multiple_choice", "difficulty": 2,
     "question": "What was the Permian Basin's role in reshaping global energy markets?",
     "highlight": { "lat": 31.9, "lng": -102.1 },
-    "choices": ["It was the site of the first commercial nuclear reactor", "Hydraulic fracturing there made the US the world's largest oil producer", "It contains the world's largest natural gas reserve", "It pioneered offshore deepwater drilling"],
-    "correct": 1,
+    "choices": ["It contains the world's largest natural gas reserve", "It pioneered offshore deepwater drilling", "Hydraulic fracturing there made the US the world's largest oil producer", "It was the site of the first commercial nuclear reactor"],
+    "correct": 2,
     "explanation": "The shale revolution in the Permian Basin (Texas/New Mexico) made the US the world's largest oil producer by 2018, surpassing Saudi Arabia and Russia. It produces over 6 million barrels per day.",
     "zoom": 5
   },
@@ -236,8 +236,8 @@
     "id": 29, "category": "resources", "type": "multiple_choice", "difficulty": 3,
     "question": "What percentage of global rare earth element production comes from China?",
     "highlight": { "lat": 41.8, "lng": 110.0 },
-    "choices": ["About 25%", "About 40%", "About 60%", "About 85%"],
-    "correct": 2,
+    "choices": ["About 25%", "About 60%", "About 40%", "About 85%"],
+    "correct": 1,
     "explanation": "China produces about 60% of the world's rare earth elements, with the Bayan Obo mine in Inner Mongolia being the single largest source. These elements are critical for electronics, wind turbines, and military systems.",
     "zoom": 5
   },
@@ -287,8 +287,8 @@
     "id": 35, "category": "resources", "type": "multiple_choice", "difficulty": 3,
     "question": "The Kirkuk-Ceyhan pipeline carries oil from which country to Turkey?",
     "highlight": { "lat": 37.0, "lng": 40.0 },
-    "choices": ["Iran", "Iraq", "Saudi Arabia", "Azerbaijan"],
-    "correct": 1,
+    "choices": ["Iran", "Saudi Arabia", "Azerbaijan", "Iraq"],
+    "correct": 3,
     "explanation": "The 970km Kirkuk-Ceyhan pipeline carries Iraqi crude oil to Turkey's Mediterranean port of Ceyhan. It has been a frequent target of sabotage and a bargaining chip in Iraq-Kurdistan-Turkey relations.",
     "zoom": 5
   }
