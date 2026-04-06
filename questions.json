@@ -1,1 +1,27 @@
-[]
+[
+  {
+    "id": 1, "category": "chokepoints", "type": "point", "difficulty": 2,
+    "question": "Where is the Strait of Hormuz?",
+    "answer": { "lat": 26.56, "lng": 56.25 },
+    "tolerance_km": 150,
+    "explanation": "Separates Iran from Oman/UAE. ~21% of global oil passes through here daily.",
+    "zoom": 3
+  },
+  {
+    "id": 2, "category": "chokepoints", "type": "multiple_choice", "difficulty": 1,
+    "question": "What percentage of global oil trade passes through the Strait of Hormuz?",
+    "highlight": { "lat": 26.56, "lng": 56.25 },
+    "choices": ["~5%", "~21%", "~45%", "~60%"],
+    "correct": 1,
+    "explanation": "About 21% of global petroleum liquids pass through daily.",
+    "zoom": 5
+  },
+  {
+    "id": 3, "category": "conflicts", "type": "point", "difficulty": 1,
+    "question": "Where is the Korean DMZ?",
+    "answer": { "lat": 38.32, "lng": 127.0 },
+    "tolerance_km": 100,
+    "explanation": "The 250km-wide demilitarized zone between North and South Korea, established in 1953.",
+    "zoom": 3
+  }
+]

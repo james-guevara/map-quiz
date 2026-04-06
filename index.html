@@ -132,6 +132,15 @@
         }
         .cat-pill:hover { color: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.25); }
         .cat-pill.active { color: #fff; border-color: rgba(59, 130, 246, 0.6); background: rgba(59, 130, 246, 0.2); }
+
+        /* --- Pulsing highlight marker --- */
+        @keyframes pulse-ring {
+            0% { stroke-opacity: 0.6; r: 12; }
+            100% { stroke-opacity: 0; r: 24; }
+        }
+        .pulse-marker {
+            animation: pulse-ring 1.5s ease-out infinite;
+        }
     </style>
 </head>
 <body>
@@ -152,15 +161,15 @@
     <!-- Question Panel -->
     <div id="question-panel">
         <div id="question-panel-inner">
-            <div id="question-text">Where is the Strait of Hormuz?</div>
-            <div id="mc-buttons">
-                <button class="mc-btn">Persian Gulf</button>
-                <button class="mc-btn">Red Sea</button>
-                <button class="mc-btn">South China Sea</button>
-                <button class="mc-btn">Mediterranean</button>
+            <div id="question-text"></div>
+            <div id="mc-buttons" class="hidden">
+                <button class="mc-btn"></button>
+                <button class="mc-btn"></button>
+                <button class="mc-btn"></button>
+                <button class="mc-btn"></button>
             </div>
             <div id="feedback">
-                <div id="feedback-text">Correct! The Strait of Hormuz connects the Persian Gulf to the Gulf of Oman.</div>
+                <div id="feedback-text"></div>
                 <button id="next-btn">Next Question</button>
             </div>
         </div>
@@ -170,11 +179,215 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         const map = L.map('map').setView([20, 30], 3);
+        map.doubleClickZoom.disable();
+
         L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
             subdomains: 'abcd',
             maxZoom: 19
         }).addTo(map);
+
+        // --- Quiz State Machine ---
+        let allQuestions = [];
+        let questions = [];
+        let currentIndex = 0;
+        let state = 'asking'; // 'asking' | 'answered'
+        let mapLayers = []; // markers/lines to clear between questions
+        let activeCategory = 'all';
+
+        const questionText = document.getElementById('question-text');
+        const mcButtons = document.getElementById('mc-buttons');
+        const mcBtns = document.querySelectorAll('.mc-btn');
+        const feedback = document.getElementById('feedback');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextBtn = document.getElementById('next-btn');
+
+        // Shuffle array in place (Fisher-Yates)
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Clear all quiz-related map layers
+        function clearMapLayers() {
+            mapLayers.forEach(layer => map.removeLayer(layer));
+            mapLayers = [];
+        }
+
+        // Filter and shuffle questions by category
+        function filterQuestions(category) {
+            if (category === 'all') {
+                questions = shuffle([...allQuestions]);
+            } else {
+                questions = shuffle(allQuestions.filter(q => q.category === category));
+            }
+            currentIndex = 0;
+        }
+
+        // Show a question by index
+        function showQuestion(index) {
+            if (index >= questions.length) {
+                questionText.textContent = 'Quiz complete!';
+                mcButtons.classList.add('hidden');
+                feedback.classList.remove('visible');
+                clearMapLayers();
+                state = 'answered';
+                return;
+            }
+
+            const q = questions[index];
+            state = 'asking';
+
+            // Clear previous state
+            clearMapLayers();
+            feedback.classList.remove('visible');
+            questionText.textContent = q.question;
+
+            // Reset MC buttons
+            mcBtns.forEach(btn => {
+                btn.classList.remove('correct', 'wrong');
+                btn.disabled = false;
+            });
+
+            if (q.type === 'point') {
+                mcButtons.classList.add('hidden');
+                // Reset to neutral world view at the question's zoom
+                map.flyTo([20, 30], q.zoom || 3);
+            } else if (q.type === 'multiple_choice') {
+                mcButtons.classList.remove('hidden');
+                // Populate buttons
+                q.choices.forEach((choice, i) => {
+                    mcBtns[i].textContent = choice;
+                });
+                // If highlight location, fly there and show pulsing circle
+                if (q.highlight) {
+                    const hlCircle = L.circleMarker([q.highlight.lat, q.highlight.lng], {
+                        radius: 12,
+                        color: '#3b82f6',
+                        fillColor: '#3b82f6',
+                        fillOpacity: 0.3,
+                        weight: 2,
+                        className: 'pulse-marker'
+                    }).addTo(map);
+                    mapLayers.push(hlCircle);
+                    map.flyTo([q.highlight.lat, q.highlight.lng], q.zoom || 5);
+                }
+            }
+        }
+
+        // Handle map clicks for point questions
+        map.on('click', function(e) {
+            if (state !== 'asking') return;
+            const q = questions[currentIndex];
+            if (!q || q.type !== 'point') return;
+
+            state = 'answered';
+            const clickLatLng = e.latlng;
+            const answerLatLng = L.latLng(q.answer.lat, q.answer.lng);
+            const distanceM = clickLatLng.distanceTo(answerLatLng);
+            const distanceKm = Math.round(distanceM / 1000);
+
+            // Red marker at click
+            const clickMarker = L.circleMarker([clickLatLng.lat, clickLatLng.lng], {
+                radius: 8,
+                color: '#ef4444',
+                fillColor: '#ef4444',
+                fillOpacity: 0.7,
+                weight: 2
+            }).addTo(map);
+            mapLayers.push(clickMarker);
+
+            // Green marker at correct answer
+            const answerMarker = L.circleMarker([q.answer.lat, q.answer.lng], {
+                radius: 8,
+                color: '#22c55e',
+                fillColor: '#22c55e',
+                fillOpacity: 0.7,
+                weight: 2
+            }).addTo(map);
+            mapLayers.push(answerMarker);
+
+            // Dashed line between
+            const line = L.polyline(
+                [[clickLatLng.lat, clickLatLng.lng], [q.answer.lat, q.answer.lng]],
+                { color: '#ef4444', dashArray: '10, 10', weight: 2 }
+            ).addTo(map);
+            mapLayers.push(line);
+
+            // Feedback text
+            const toleranceM = q.tolerance_km * 1000;
+            let result;
+            if (distanceM <= toleranceM * 0.25) {
+                result = `Bullseye! You were ${distanceKm} km away.`;
+            } else if (distanceM <= toleranceM) {
+                result = `Close! You were ${distanceKm} km away.`;
+            } else {
+                result = `Not quite. You were ${distanceKm} km away.`;
+            }
+            feedbackText.innerHTML = `<strong>${result}</strong><br>${q.explanation}`;
+            feedback.classList.add('visible');
+
+            // Fly to show both markers
+            const bounds = L.latLngBounds([clickLatLng, answerLatLng]);
+            map.flyToBounds(bounds, { padding: [80, 80], maxZoom: 8 });
+        });
+
+        // Handle MC button clicks
+        mcBtns.forEach((btn, i) => {
+            btn.addEventListener('click', function() {
+                if (state !== 'asking') return;
+                const q = questions[currentIndex];
+                if (!q || q.type !== 'multiple_choice') return;
+
+                state = 'answered';
+
+                if (i === q.correct) {
+                    btn.classList.add('correct');
+                } else {
+                    btn.classList.add('wrong');
+                    mcBtns[q.correct].classList.add('correct');
+                }
+
+                // Disable all buttons
+                mcBtns.forEach(b => b.disabled = true);
+
+                feedbackText.innerHTML = q.explanation;
+                feedback.classList.add('visible');
+            });
+        });
+
+        // Next Question button
+        nextBtn.addEventListener('click', function() {
+            currentIndex++;
+            showQuestion(currentIndex);
+        });
+
+        // Category filter pills
+        document.querySelectorAll('.cat-pill').forEach(pill => {
+            pill.addEventListener('click', function() {
+                document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+                this.classList.add('active');
+                activeCategory = this.dataset.category;
+                filterQuestions(activeCategory);
+                showQuestion(0);
+            });
+        });
+
+        // Load questions and start
+        fetch('questions.json')
+            .then(res => res.json())
+            .then(data => {
+                allQuestions = data;
+                filterQuestions('all');
+                showQuestion(0);
+            })
+            .catch(err => {
+                questionText.textContent = 'Failed to load questions.';
+                console.error('Error loading questions:', err);
+            });
     </script>
 </body>
 </html>
