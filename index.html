@@ -292,10 +292,6 @@
                 version: 8,
                 name: 'Terrain',
                 sources: {
-                    'openmaptiles': {
-                        type: 'vector',
-                        url: 'https://api.maptiler.com/tiles/v3/tiles.json?key=' + MAPTILER_KEY
-                    },
                     'hillshade': {
                         type: 'raster',
                         tiles: ['https://api.maptiler.com/tiles/hillshade/{z}/{x}/{y}.webp?key=' + MAPTILER_KEY],
@@ -303,187 +299,101 @@
                     },
                     'ne-land': {
                         type: 'geojson',
-                        data: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson'
+                        data: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_land.geojson'
+                    },
+                    'ne-countries': {
+                        type: 'geojson',
+                        data: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson'
                     },
                     'ne-lakes': {
                         type: 'geojson',
-                        data: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_lakes.geojson'
+                        data: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_lakes.geojson'
                     },
                     'ne-rivers': {
                         type: 'geojson',
-                        data: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_rivers_lake_centerlines.geojson'
+                        data: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_rivers_lake_centerlines.geojson'
                     },
                     'ne-glaciated': {
                         type: 'geojson',
-                        data: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_glaciated_areas.geojson'
+                        data: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_glaciated_areas.geojson'
                     }
                 },
                 glyphs: 'https://api.maptiler.com/fonts/{fontstack}/{range}.pbf?key=' + MAPTILER_KEY,
                 layers: [
-                    // Background (warm tan)
-                    { id: 'background', type: 'background', paint: { 'background-color': '#e8dfd0' } },
+                    // Background — ocean blue (NE land polygons define land; everything else is ocean)
+                    { id: 'background', type: 'background', paint: { 'background-color': '#4a90c4' } },
 
-                    // Hillshade underlay (terrain texture at all zooms)
+                    // Hillshade underlay (terrain texture)
                     {
                         id: 'hillshade',
                         type: 'raster',
                         source: 'hillshade',
-                        paint: { 'raster-opacity': 0.35 }
+                        paint: { 'raster-opacity': 0.3 }
                     },
 
-                    // Natural Earth base layers (consistent at all zooms)
+                    // Land masses
                     {
                         id: 'ne-land',
                         type: 'fill',
                         source: 'ne-land',
                         paint: { 'fill-color': '#d4c9a8' }
                     },
+
+                    // Glaciated areas
                     {
                         id: 'ne-glaciated',
                         type: 'fill',
                         source: 'ne-glaciated',
                         paint: { 'fill-color': '#e8f0f8', 'fill-opacity': 0.8 }
                     },
+
+                    // Lakes (same blue as ocean)
                     {
                         id: 'ne-lakes',
                         type: 'fill',
                         source: 'ne-lakes',
                         paint: { 'fill-color': '#4a90c4' }
                     },
+
+                    // Rivers
                     {
                         id: 'ne-rivers',
                         type: 'line',
                         source: 'ne-rivers',
-                        paint: { 'line-color': '#4a90c4', 'line-width': 1.5 }
+                        paint: { 'line-color': '#4a90c4', 'line-width': 1.2 }
                     },
 
-                    // Landcover — forest/wood (fade in over zoom 2-4)
+                    // Country borders
                     {
-                        id: 'landcover-wood',
-                        type: 'fill',
-                        source: 'openmaptiles',
-                        'source-layer': 'landcover',
-                        filter: ['in', 'class', 'wood', 'forest'],
-                        paint: {
-                            'fill-color': '#8cb369',
-                            'fill-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0, 4, 0.6]
-                        }
-                    },
-                    // Landcover — grass/meadow/farmland (fade in over zoom 2-4)
-                    {
-                        id: 'landcover-grass',
-                        type: 'fill',
-                        source: 'openmaptiles',
-                        'source-layer': 'landcover',
-                        filter: ['in', 'class', 'grass', 'meadow', 'farmland', 'scrub'],
-                        paint: {
-                            'fill-color': '#b5cc8e',
-                            'fill-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0, 4, 0.5]
-                        }
-                    },
-                    // Landcover — sand/desert (fade in over zoom 2-4)
-                    {
-                        id: 'landcover-sand',
-                        type: 'fill',
-                        source: 'openmaptiles',
-                        'source-layer': 'landcover',
-                        filter: ['in', 'class', 'sand', 'rock'],
-                        paint: {
-                            'fill-color': '#e8d5a3',
-                            'fill-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0, 4, 0.6]
-                        }
-                    },
-                    // Landcover — ice/glacier (fade in over zoom 2-4)
-                    {
-                        id: 'landcover-ice',
-                        type: 'fill',
-                        source: 'openmaptiles',
-                        'source-layer': 'landcover',
-                        filter: ['in', 'class', 'ice', 'snow'],
-                        paint: {
-                            'fill-color': '#e8f0f8',
-                            'fill-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0, 4, 0.8]
-                        }
-                    },
-                    // Landcover — wetland (fade in over zoom 2-4)
-                    {
-                        id: 'landcover-wetland',
-                        type: 'fill',
-                        source: 'openmaptiles',
-                        'source-layer': 'landcover',
-                        filter: ['==', 'class', 'wetland'],
-                        paint: {
-                            'fill-color': '#9cbba0',
-                            'fill-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0, 4, 0.5]
-                        }
-                    },
-
-                    // Parks (fade in over zoom 3-5)
-                    {
-                        id: 'park',
-                        type: 'fill',
-                        source: 'openmaptiles',
-                        'source-layer': 'park',
-                        paint: {
-                            'fill-color': '#a3c78f',
-                            'fill-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0, 5, 0.4]
-                        }
-                    },
-
-                    // Water (rich blue — always visible)
-                    {
-                        id: 'water',
-                        type: 'fill',
-                        source: 'openmaptiles',
-                        'source-layer': 'water',
-                        paint: { 'fill-color': '#4a90c4' }
-                    },
-
-                    // Waterways (fade in over zoom 3-5)
-                    {
-                        id: 'waterway',
+                        id: 'ne-countries-border',
                         type: 'line',
-                        source: 'openmaptiles',
-                        'source-layer': 'waterway',
-                        paint: {
-                            'line-color': '#4a90c4',
-                            'line-width': 1,
-                            'line-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0, 5, 0.8]
-                        }
-                    },
-
-                    // Country borders (all zooms, consistent)
-                    {
-                        id: 'boundary-country',
-                        type: 'line',
-                        source: 'openmaptiles',
-                        'source-layer': 'boundary',
-                        filter: ['all', ['==', 'admin_level', 2], ['!=', 'maritime', 1]],
+                        source: 'ne-countries',
                         paint: {
                             'line-color': '#8b7355',
-                            'line-width': 1.5,
-                            'line-dasharray': [5, 3]
+                            'line-width': 1.2,
+                            'line-opacity': 0.7
                         }
                     },
 
-                    // Country labels (all zooms)
+                    // Country labels (priority by population)
                     {
-                        id: 'label-country',
+                        id: 'ne-countries-label',
                         type: 'symbol',
-                        source: 'openmaptiles',
-                        'source-layer': 'place',
-                        filter: ['==', 'class', 'country'],
+                        source: 'ne-countries',
                         layout: {
-                            'text-field': '{name:latin}',
+                            'text-field': ['get', 'NAME'],
                             'text-font': ['Noto Sans Regular'],
-                            'text-size': ['interpolate', ['linear'], ['zoom'], 2, 10, 6, 16, 10, 20],
+                            'text-size': ['interpolate', ['linear'], ['zoom'], 2, 8, 5, 12, 10, 18],
                             'text-transform': 'uppercase',
-                            'text-letter-spacing': 0.1,
-                            'text-max-width': 8
+                            'text-letter-spacing': 0.05,
+                            'text-max-width': 8,
+                            'text-allow-overlap': false,
+                            'text-ignore-placement': false,
+                            'symbol-sort-key': ['*', -1, ['get', 'POP_EST']]
                         },
                         paint: {
                             'text-color': '#5a4a3a',
-                            'text-halo-color': 'rgba(232, 223, 208, 0.8)',
+                            'text-halo-color': 'rgba(212, 201, 168, 0.9)',
                             'text-halo-width': 1.5
                         }
                     }
