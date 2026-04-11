@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Map Quiz</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html, body { width: 100%; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
@@ -144,17 +144,53 @@
         .cat-pill.active { color: #fff; border-color: rgba(59, 130, 246, 0.6); background: rgba(59, 130, 246, 0.2); }
 
         /* --- Crosshair cursor for point-to-it questions --- */
-        #map.crosshair-cursor { cursor: crosshair; }
+        #map.crosshair-cursor .maplibregl-canvas { cursor: crosshair; }
+
+        /* --- Style switcher (bottom-left) --- */
+        #style-switcher {
+            position: fixed;
+            bottom: 30px;
+            left: 16px;
+            z-index: 1000;
+            display: flex;
+            gap: 6px;
+            pointer-events: auto;
+        }
+        .style-btn {
+            background: rgba(20, 20, 30, 0.85);
+            color: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            padding: 5px 12px;
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+        .style-btn:hover { color: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.3); }
+        .style-btn.active { color: #fff; border-color: rgba(59, 130, 246, 0.6); background: rgba(59, 130, 246, 0.25); }
 
         /* --- Smaller attribution --- */
-        .leaflet-control-attribution { font-size: 0.65rem; opacity: 0.5; }
+        .maplibregl-ctrl-attrib { font-size: 0.65rem !important; opacity: 0.5; }
 
         /* --- Pulsing highlight marker --- */
         @keyframes pulse-ring {
-            0% { stroke-opacity: 0.6; r: 12; }
-            100% { stroke-opacity: 0; r: 24; }
+            0% { transform: scale(1); opacity: 0.7; }
+            100% { transform: scale(2.2); opacity: 0; }
         }
         .pulse-marker {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(59, 130, 246, 0.3);
+            border: 2px solid #3b82f6;
+            position: relative;
+        }
+        .pulse-marker::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 50%;
+            border: 2px solid #3b82f6;
             animation: pulse-ring 1.5s ease-out infinite;
         }
     </style>
@@ -192,27 +228,164 @@
         </div>
     </div>
 
-    <div id="map"></div>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script>
-        const map = L.map('map').setView([20, 30], 3);
-        map.doubleClickZoom.disable();
+    <!-- Style Switcher -->
+    <div id="style-switcher">
+        <button class="style-btn active" data-style="satellite">Satellite</button>
+        <button class="style-btn" data-style="terrain">Terrain</button>
+        <button class="style-btn" data-style="voyager">Colorful</button>
+        <button class="style-btn" data-style="dark">Dark</button>
+    </div>
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
-            subdomains: 'abcd',
-            maxZoom: 19
-        }).addTo(map);
+    <div id="map"></div>
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script>
+        // --- Map Styles (raster tile sources) ---
+        const mapStyles = {
+            satellite: {
+                version: 8,
+                sources: {
+                    'raster-tiles': {
+                        type: 'raster',
+                        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+                        tileSize: 256,
+                        attribution: '&copy; Esri, Maxar, Earthstar Geographics'
+                    }
+                },
+                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles' }]
+            },
+            terrain: {
+                version: 8,
+                sources: {
+                    'raster-tiles': {
+                        type: 'raster',
+                        tiles: ['https://a.tile.opentopomap.org/{z}/{x}/{y}.png'],
+                        tileSize: 256,
+                        attribution: '&copy; OpenTopoMap contributors'
+                    }
+                },
+                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles' }]
+            },
+            voyager: {
+                version: 8,
+                sources: {
+                    'raster-tiles': {
+                        type: 'raster',
+                        tiles: ['https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'],
+                        tileSize: 256,
+                        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>'
+                    }
+                },
+                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles' }]
+            },
+            dark: {
+                version: 8,
+                sources: {
+                    'raster-tiles': {
+                        type: 'raster',
+                        tiles: ['https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'],
+                        tileSize: 256,
+                        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>'
+                    }
+                },
+                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles' }]
+            }
+        };
+
+        let currentStyleName = 'satellite';
+
+        // --- Initialize MapLibre GL map ---
+        const map = new maplibregl.Map({
+            container: 'map',
+            style: mapStyles.satellite,
+            center: [30, 20], // [lng, lat]
+            zoom: 3,
+            doubleClickZoom: false
+        });
+
+        // --- Haversine distance (km) ---
+        function haversineKm(lat1, lng1, lat2, lng2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        // --- Marker/layer management ---
+        let markers = []; // MapLibre Marker instances
+        let lineSourceAdded = false;
+
+        function clearMapLayers() {
+            markers.forEach(m => m.remove());
+            markers = [];
+            if (lineSourceAdded && map.getSource('quiz-line')) {
+                if (map.getLayer('quiz-line-layer')) map.removeLayer('quiz-line-layer');
+                map.removeSource('quiz-line');
+                lineSourceAdded = false;
+            }
+        }
+
+        function createCircleMarker(lng, lat, color) {
+            const el = document.createElement('div');
+            el.style.cssText = `width:16px;height:16px;border-radius:50%;background:${color};border:2px solid white;margin-top:-8px;margin-left:-8px;`;
+            const marker = new maplibregl.Marker({ element: el }).setLngLat([lng, lat]).addTo(map);
+            markers.push(marker);
+            return marker;
+        }
+
+        function createPulseMarker(lng, lat) {
+            const el = document.createElement('div');
+            el.className = 'pulse-marker';
+            const marker = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map);
+            markers.push(marker);
+            return marker;
+        }
+
+        function addDashedLine(lng1, lat1, lng2, lat2) {
+            // Wait for style to be loaded before adding sources
+            const doAdd = () => {
+                if (map.getSource('quiz-line')) {
+                    map.getSource('quiz-line').setData({
+                        type: 'Feature',
+                        geometry: { type: 'LineString', coordinates: [[lng1, lat1], [lng2, lat2]] }
+                    });
+                } else {
+                    map.addSource('quiz-line', {
+                        type: 'geojson',
+                        data: {
+                            type: 'Feature',
+                            geometry: { type: 'LineString', coordinates: [[lng1, lat1], [lng2, lat2]] }
+                        }
+                    });
+                    map.addLayer({
+                        id: 'quiz-line-layer',
+                        type: 'line',
+                        source: 'quiz-line',
+                        paint: {
+                            'line-color': '#ef4444',
+                            'line-width': 2,
+                            'line-dasharray': [4, 4]
+                        }
+                    });
+                }
+                lineSourceAdded = true;
+            };
+
+            if (map.isStyleLoaded()) {
+                doAdd();
+            } else {
+                map.once('styledata', doAdd);
+            }
+        }
 
         // --- Quiz State Machine ---
         let allQuestions = [];
         let questions = [];
         let currentIndex = 0;
         let state = 'asking'; // 'asking' | 'answered'
-        let mapLayers = []; // markers/lines to clear between questions
         let activeCategory = 'all';
         let score = 0;
-        let streak = 0; // 0 = x1, 1 = x2, 2 = x3 (capped)
+        let streak = 0;
         let bestStreak = 0;
         let questionsCorrect = 0;
 
@@ -238,7 +411,7 @@
                 const earned = basePoints * multiplier;
                 score += earned;
                 questionsCorrect++;
-                streak = Math.min(streak + 1, 2); // cap at x3 (index 2)
+                streak = Math.min(streak + 1, 2);
                 if (streak > bestStreak) bestStreak = streak;
                 updateScoreDisplay();
                 return { earned, multiplier };
@@ -251,7 +424,7 @@
 
         function maxPossibleScore() {
             let maxScore = 0;
-            let simStreak = 0; // mirrors the streak variable: 0=x1, 1=x2, 2=x3
+            let simStreak = 0;
             for (const q of questions) {
                 const base = q.type === 'point' ? 3 : 2;
                 const multiplier = simStreak + 1;
@@ -270,7 +443,6 @@
         const feedbackText = document.getElementById('feedback-text');
         const nextBtn = document.getElementById('next-btn');
 
-        // Shuffle array in place (Fisher-Yates)
         function shuffle(arr) {
             for (let i = arr.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -279,13 +451,6 @@
             return arr;
         }
 
-        // Clear all quiz-related map layers
-        function clearMapLayers() {
-            mapLayers.forEach(layer => map.removeLayer(layer));
-            mapLayers = [];
-        }
-
-        // Filter and shuffle questions by category
         function filterQuestions(category) {
             if (category === 'all') {
                 questions = shuffle([...allQuestions]);
@@ -295,7 +460,6 @@
             currentIndex = 0;
         }
 
-        // Show a question by index
         function showQuestion(index) {
             if (index >= questions.length) {
                 clearMapLayers();
@@ -325,13 +489,11 @@
             const q = questions[index];
             state = 'asking';
 
-            // Clear previous state
             clearMapLayers();
             feedback.classList.remove('visible');
             questionCounter.textContent = `${index + 1} / ${questions.length}`;
             questionText.textContent = q.question;
 
-            // Reset MC buttons
             mcBtns.forEach(btn => {
                 btn.classList.remove('correct', 'wrong');
                 btn.disabled = false;
@@ -340,27 +502,16 @@
             if (q.type === 'point') {
                 mcButtons.classList.add('hidden');
                 mapEl.classList.add('crosshair-cursor');
-                // Reset to neutral world view at the question's zoom
-                map.flyTo([20, 30], q.zoom || 3);
+                map.flyTo({ center: [30, 20], zoom: q.zoom || 3 });
             } else if (q.type === 'multiple_choice') {
                 mapEl.classList.remove('crosshair-cursor');
                 mcButtons.classList.remove('hidden');
-                // Populate buttons
                 q.choices.forEach((choice, i) => {
                     mcBtns[i].textContent = choice;
                 });
-                // If highlight location, fly there and show pulsing circle
                 if (q.highlight) {
-                    const hlCircle = L.circleMarker([q.highlight.lat, q.highlight.lng], {
-                        radius: 12,
-                        color: '#3b82f6',
-                        fillColor: '#3b82f6',
-                        fillOpacity: 0.3,
-                        weight: 2,
-                        className: 'pulse-marker'
-                    }).addTo(map);
-                    mapLayers.push(hlCircle);
-                    map.flyTo([q.highlight.lat, q.highlight.lng], q.zoom || 5);
+                    createPulseMarker(q.highlight.lng, q.highlight.lat);
+                    map.flyTo({ center: [q.highlight.lng, q.highlight.lat], zoom: q.zoom || 5 });
                 }
             }
         }
@@ -373,45 +524,28 @@
 
             state = 'answered';
             mapEl.classList.remove('crosshair-cursor');
-            const clickLatLng = e.latlng;
-            const answerLatLng = L.latLng(q.answer.lat, q.answer.lng);
-            const distanceM = clickLatLng.distanceTo(answerLatLng);
-            const distanceKm = Math.round(distanceM / 1000);
+
+            const clickLng = e.lngLat.lng;
+            const clickLat = e.lngLat.lat;
+            const ansLng = q.answer.lng;
+            const ansLat = q.answer.lat;
+
+            const distanceKm = Math.round(haversineKm(clickLat, clickLng, ansLat, ansLng));
 
             // Red marker at click
-            const clickMarker = L.circleMarker([clickLatLng.lat, clickLatLng.lng], {
-                radius: 8,
-                color: '#ef4444',
-                fillColor: '#ef4444',
-                fillOpacity: 0.7,
-                weight: 2
-            }).addTo(map);
-            mapLayers.push(clickMarker);
-
+            createCircleMarker(clickLng, clickLat, '#ef4444');
             // Green marker at correct answer
-            const answerMarker = L.circleMarker([q.answer.lat, q.answer.lng], {
-                radius: 8,
-                color: '#22c55e',
-                fillColor: '#22c55e',
-                fillOpacity: 0.7,
-                weight: 2
-            }).addTo(map);
-            mapLayers.push(answerMarker);
-
+            createCircleMarker(ansLng, ansLat, '#22c55e');
             // Dashed line between
-            const line = L.polyline(
-                [[clickLatLng.lat, clickLatLng.lng], [q.answer.lat, q.answer.lng]],
-                { color: '#ef4444', dashArray: '10, 10', weight: 2 }
-            ).addTo(map);
-            mapLayers.push(line);
+            addDashedLine(clickLng, clickLat, ansLng, ansLat);
 
-            // Feedback text + scoring
-            const toleranceM = q.tolerance_km * 1000;
+            // Scoring
+            const toleranceKm = q.tolerance_km;
             let result, basePoints, isCorrect;
-            if (distanceM <= toleranceM * 0.25) {
+            if (distanceKm <= toleranceKm * 0.25) {
                 basePoints = 3; isCorrect = true;
                 result = `Bullseye! You were ${distanceKm} km away.`;
-            } else if (distanceM <= toleranceM) {
+            } else if (distanceKm <= toleranceKm) {
                 basePoints = 1; isCorrect = true;
                 result = `Close! You were ${distanceKm} km away.`;
             } else {
@@ -424,8 +558,9 @@
             feedback.classList.add('visible');
 
             // Fly to show both markers
-            const bounds = L.latLngBounds([clickLatLng, answerLatLng]);
-            map.flyToBounds(bounds, { padding: [80, 80], maxZoom: 8 });
+            const sw = [Math.min(clickLng, ansLng), Math.min(clickLat, ansLat)];
+            const ne = [Math.max(clickLng, ansLng), Math.max(clickLat, ansLat)];
+            map.fitBounds([sw, ne], { padding: 80, maxZoom: 8 });
         });
 
         // Handle MC button clicks
@@ -445,7 +580,6 @@
                     mcBtns[q.correct].classList.add('correct');
                 }
 
-                // Disable all buttons
                 mcBtns.forEach(b => b.disabled = true);
 
                 const { earned, multiplier } = addScore(isCorrect ? 2 : 0, isCorrect);
@@ -455,9 +589,9 @@
             });
         });
 
-        // Next Question button (default handler; Play Again overrides via onclick)
+        // Next Question button
         nextBtn.addEventListener('click', function(e) {
-            if (nextBtn.onclick) return; // let the onclick handler (Play Again) take over
+            if (nextBtn.onclick) return;
             currentIndex++;
             showQuestion(currentIndex);
         });
@@ -471,6 +605,38 @@
                 resetScore();
                 filterQuestions(activeCategory);
                 showQuestion(0);
+            });
+        });
+
+        // --- Style Switcher ---
+        document.querySelectorAll('.style-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const styleName = this.dataset.style;
+                if (styleName === currentStyleName) return;
+
+                document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentStyleName = styleName;
+
+                // Preserve center/zoom across style change
+                const center = map.getCenter();
+                const zoom = map.getZoom();
+
+                map.setStyle(mapStyles[styleName]);
+
+                // Restore view after style loads
+                map.once('styledata', () => {
+                    map.jumpTo({ center, zoom });
+                });
+
+                // Re-add line source/layer if it was present
+                // (Markers are DOM elements and persist across style changes)
+                if (lineSourceAdded) {
+                    // The source/layer got removed by setStyle; mark as not added
+                    // They'll need to be re-added if still relevant, but since
+                    // style switches mid-question are cosmetic, we just reset the flag.
+                    lineSourceAdded = false;
+                }
             });
         });
 
