@@ -258,6 +258,7 @@
         <button class="style-btn active" data-style="satellite">Satellite</button>
         <button class="style-btn" data-style="terrain">Terrain</button>
         <button class="style-btn" data-style="watercolor">Watercolor</button>
+        <button class="style-btn" data-style="natural">Natural</button>
         <button class="style-btn" data-style="dark">Dark</button>
     </div>
 
@@ -468,6 +469,18 @@
                         tiles: ['https://watercolormaps.collection.cooperhewitt.org/tile/watercolor/{z}/{x}/{y}.jpg'],
                         tileSize: 256,
                         attribution: '&copy; <a href="https://stamen.com/">Stamen Design</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                    }
+                },
+                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles' }]
+            },
+            natural: {
+                version: 8,
+                sources: {
+                    'raster-tiles': {
+                        type: 'raster',
+                        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}'],
+                        tileSize: 256,
+                        attribution: '&copy; Esri, US National Park Service'
                     }
                 },
                 layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles' }]
