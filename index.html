@@ -269,6 +269,11 @@
     <div id="map"></div>
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
     <script>
+        // Register service worker for tile caching
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+
         // MapTiler API key — sign up free at https://www.maptiler.com/
         // Free tier: 100k tile loads/month (plenty for personal use)
         const MAPTILER_KEY = 'KQQZKDQZnfSFFLr5toAC';
@@ -285,7 +290,7 @@
                         attribution: '&copy; Esri, Maxar, Earthstar Geographics'
                     }
                 },
-                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles' }]
+                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles', paint: { 'raster-fade-duration': 300 } }]
             },
             terrain: {
                 version: 8,
@@ -434,7 +439,7 @@
                         attribution: '&copy; <a href="https://stamen.com/">Stamen Design</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                     }
                 },
-                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles' }]
+                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles', paint: { 'raster-fade-duration': 300 } }]
             },
             natural: {
                 version: 8,
@@ -446,7 +451,7 @@
                         attribution: '&copy; Esri, US National Park Service'
                     }
                 },
-                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles' }]
+                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles', paint: { 'raster-fade-duration': 300 } }]
             },
             dark: {
                 version: 8,
@@ -458,7 +463,7 @@
                         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>'
                     }
                 },
-                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles' }]
+                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles', paint: { 'raster-fade-duration': 300 } }]
             },
             maptiler: {
                 version: 8,
@@ -470,7 +475,7 @@
                         attribution: '&copy; <a href="https://www.maptiler.com/">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                     }
                 },
-                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles' }]
+                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles', paint: { 'raster-fade-duration': 300 } }]
             }
         };
 
