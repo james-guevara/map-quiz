@@ -315,62 +315,80 @@
                         paint: { 'raster-opacity': 0.35 }
                     },
 
-                    // Landcover — forest/wood
+                    // Landcover — forest/wood (fade in over zoom 2-4)
                     {
                         id: 'landcover-wood',
                         type: 'fill',
                         source: 'openmaptiles',
                         'source-layer': 'landcover',
                         filter: ['in', 'class', 'wood', 'forest'],
-                        paint: { 'fill-color': '#8cb369', 'fill-opacity': 0.6 }
+                        paint: {
+                            'fill-color': '#8cb369',
+                            'fill-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0, 4, 0.6]
+                        }
                     },
-                    // Landcover — grass/meadow/farmland
+                    // Landcover — grass/meadow/farmland (fade in over zoom 2-4)
                     {
                         id: 'landcover-grass',
                         type: 'fill',
                         source: 'openmaptiles',
                         'source-layer': 'landcover',
                         filter: ['in', 'class', 'grass', 'meadow', 'farmland', 'scrub'],
-                        paint: { 'fill-color': '#b5cc8e', 'fill-opacity': 0.5 }
+                        paint: {
+                            'fill-color': '#b5cc8e',
+                            'fill-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0, 4, 0.5]
+                        }
                     },
-                    // Landcover — sand/desert
+                    // Landcover — sand/desert (fade in over zoom 2-4)
                     {
                         id: 'landcover-sand',
                         type: 'fill',
                         source: 'openmaptiles',
                         'source-layer': 'landcover',
                         filter: ['in', 'class', 'sand', 'rock'],
-                        paint: { 'fill-color': '#e8d5a3', 'fill-opacity': 0.6 }
+                        paint: {
+                            'fill-color': '#e8d5a3',
+                            'fill-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0, 4, 0.6]
+                        }
                     },
-                    // Landcover — ice/glacier
+                    // Landcover — ice/glacier (fade in over zoom 2-4)
                     {
                         id: 'landcover-ice',
                         type: 'fill',
                         source: 'openmaptiles',
                         'source-layer': 'landcover',
                         filter: ['in', 'class', 'ice', 'snow'],
-                        paint: { 'fill-color': '#e8f0f8', 'fill-opacity': 0.8 }
+                        paint: {
+                            'fill-color': '#e8f0f8',
+                            'fill-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0, 4, 0.8]
+                        }
                     },
-                    // Landcover — wetland
+                    // Landcover — wetland (fade in over zoom 2-4)
                     {
                         id: 'landcover-wetland',
                         type: 'fill',
                         source: 'openmaptiles',
                         'source-layer': 'landcover',
                         filter: ['==', 'class', 'wetland'],
-                        paint: { 'fill-color': '#9cbba0', 'fill-opacity': 0.5 }
+                        paint: {
+                            'fill-color': '#9cbba0',
+                            'fill-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0, 4, 0.5]
+                        }
                     },
 
-                    // Parks (all zooms)
+                    // Parks (fade in over zoom 3-5)
                     {
                         id: 'park',
                         type: 'fill',
                         source: 'openmaptiles',
                         'source-layer': 'park',
-                        paint: { 'fill-color': '#a3c78f', 'fill-opacity': 0.4 }
+                        paint: {
+                            'fill-color': '#a3c78f',
+                            'fill-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0, 5, 0.4]
+                        }
                     },
 
-                    // Water (rich blue)
+                    // Water (rich blue — always visible)
                     {
                         id: 'water',
                         type: 'fill',
@@ -379,13 +397,17 @@
                         paint: { 'fill-color': '#4a90c4' }
                     },
 
-                    // Waterways (rivers, streams — consistent width)
+                    // Waterways (fade in over zoom 3-5)
                     {
                         id: 'waterway',
                         type: 'line',
                         source: 'openmaptiles',
                         'source-layer': 'waterway',
-                        paint: { 'line-color': '#4a90c4', 'line-width': 1 }
+                        paint: {
+                            'line-color': '#4a90c4',
+                            'line-width': 1,
+                            'line-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0, 5, 0.8]
+                        }
                     },
 
                     // Country borders (all zooms, consistent)
