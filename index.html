@@ -300,6 +300,22 @@
                         type: 'raster',
                         tiles: ['https://api.maptiler.com/tiles/hillshade/{z}/{x}/{y}.webp?key=' + MAPTILER_KEY],
                         tileSize: 256
+                    },
+                    'ne-land': {
+                        type: 'geojson',
+                        data: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson'
+                    },
+                    'ne-lakes': {
+                        type: 'geojson',
+                        data: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_lakes.geojson'
+                    },
+                    'ne-rivers': {
+                        type: 'geojson',
+                        data: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_rivers_lake_centerlines.geojson'
+                    },
+                    'ne-glaciated': {
+                        type: 'geojson',
+                        data: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_glaciated_areas.geojson'
                     }
                 },
                 glyphs: 'https://api.maptiler.com/fonts/{fontstack}/{range}.pbf?key=' + MAPTILER_KEY,
@@ -313,6 +329,32 @@
                         type: 'raster',
                         source: 'hillshade',
                         paint: { 'raster-opacity': 0.35 }
+                    },
+
+                    // Natural Earth base layers (consistent at all zooms)
+                    {
+                        id: 'ne-land',
+                        type: 'fill',
+                        source: 'ne-land',
+                        paint: { 'fill-color': '#d4c9a8' }
+                    },
+                    {
+                        id: 'ne-glaciated',
+                        type: 'fill',
+                        source: 'ne-glaciated',
+                        paint: { 'fill-color': '#e8f0f8', 'fill-opacity': 0.8 }
+                    },
+                    {
+                        id: 'ne-lakes',
+                        type: 'fill',
+                        source: 'ne-lakes',
+                        paint: { 'fill-color': '#4a90c4' }
+                    },
+                    {
+                        id: 'ne-rivers',
+                        type: 'line',
+                        source: 'ne-rivers',
+                        paint: { 'line-color': '#4a90c4', 'line-width': 1.5 }
                     },
 
                     // Landcover — forest/wood (fade in over zoom 2-4)
