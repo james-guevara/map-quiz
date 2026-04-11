@@ -24,7 +24,32 @@
             pointer-events: none;
             width: 90%;
             max-width: 600px;
+            transition: opacity 0.2s ease, transform 0.2s ease;
         }
+        #question-panel.collapsed {
+            opacity: 0;
+            pointer-events: none !important;
+            transform: translateX(-50%) scale(0.95);
+        }
+        #question-panel.collapsed * { pointer-events: none !important; }
+
+        /* --- Toggle Quiz Button --- */
+        #toggle-quiz {
+            position: fixed;
+            bottom: 30px;
+            right: 16px;
+            z-index: 1000;
+            pointer-events: auto;
+            background: rgba(20, 20, 30, 0.85);
+            color: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            padding: 5px 12px;
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+        #toggle-quiz:hover { color: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.3); }
         #question-panel-inner {
             pointer-events: auto;
             background: rgba(20, 20, 30, 0.9);
@@ -235,6 +260,9 @@
         <button class="style-btn" data-style="watercolor">Watercolor</button>
         <button class="style-btn" data-style="dark">Dark</button>
     </div>
+
+    <!-- Toggle Quiz Button -->
+    <button id="toggle-quiz">Hide Quiz</button>
 
     <div id="map"></div>
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -638,6 +666,19 @@
                     lineSourceAdded = false;
                 }
             });
+        });
+
+        // Toggle quiz panel visibility
+        const toggleBtn = document.getElementById('toggle-quiz');
+        const questionPanel = document.getElementById('question-panel');
+        const scorePill = document.getElementById('score-pill');
+        const categoryFilters = document.getElementById('category-filters');
+        toggleBtn.addEventListener('click', function() {
+            const hiding = !questionPanel.classList.contains('collapsed');
+            questionPanel.classList.toggle('collapsed');
+            scorePill.style.display = hiding ? 'none' : 'flex';
+            categoryFilters.style.display = hiding ? 'none' : 'flex';
+            toggleBtn.textContent = hiding ? 'Show Quiz' : 'Hide Quiz';
         });
 
         // Load questions and start
