@@ -293,14 +293,26 @@
                 sources: {
                     'openmaptiles': {
                         type: 'vector',
-                        url: 'https://tiles.openfreemap.org/planet',
-                        attribution: '&copy; <a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                        url: 'https://api.maptiler.com/tiles/v3/tiles.json?key=' + MAPTILER_KEY
+                    },
+                    'hillshade': {
+                        type: 'raster',
+                        tiles: ['https://api.maptiler.com/tiles/hillshade/{z}/{x}/{y}.webp?key=' + MAPTILER_KEY],
+                        tileSize: 256
                     }
                 },
-                glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
+                glyphs: 'https://api.maptiler.com/fonts/{fontstack}/{range}.pbf?key=' + MAPTILER_KEY,
                 layers: [
                     // Background (warm tan)
                     { id: 'background', type: 'background', paint: { 'background-color': '#e8dfd0' } },
+
+                    // Hillshade underlay (terrain texture at all zooms)
+                    {
+                        id: 'hillshade',
+                        type: 'raster',
+                        source: 'hillshade',
+                        paint: { 'raster-opacity': 0.35 }
+                    },
 
                     // Landcover — forest/wood
                     {
@@ -311,7 +323,7 @@
                         filter: ['in', 'class', 'wood', 'forest'],
                         paint: { 'fill-color': '#8cb369', 'fill-opacity': 0.6 }
                     },
-                    // Landcover — grass/meadow
+                    // Landcover — grass/meadow/farmland
                     {
                         id: 'landcover-grass',
                         type: 'fill',
@@ -348,13 +360,12 @@
                         paint: { 'fill-color': '#9cbba0', 'fill-opacity': 0.5 }
                     },
 
-                    // Parks
+                    // Parks (all zooms)
                     {
                         id: 'park',
                         type: 'fill',
                         source: 'openmaptiles',
                         'source-layer': 'park',
-                        minzoom: 5,
                         paint: { 'fill-color': '#a3c78f', 'fill-opacity': 0.4 }
                     },
 
@@ -367,19 +378,16 @@
                         paint: { 'fill-color': '#4a90c4' }
                     },
 
-                    // Waterways (rivers, streams)
+                    // Waterways (rivers, streams — consistent width)
                     {
                         id: 'waterway',
                         type: 'line',
                         source: 'openmaptiles',
                         'source-layer': 'waterway',
-                        paint: {
-                            'line-color': '#4a90c4',
-                            'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.5, 10, 2]
-                        }
+                        paint: { 'line-color': '#4a90c4', 'line-width': 1 }
                     },
 
-                    // Country borders
+                    // Country borders (all zooms, consistent)
                     {
                         id: 'boundary-country',
                         type: 'line',
@@ -392,47 +400,18 @@
                             'line-dasharray': [5, 3]
                         }
                     },
-                    // State/province borders
-                    {
-                        id: 'boundary-state',
-                        type: 'line',
-                        source: 'openmaptiles',
-                        'source-layer': 'boundary',
-                        minzoom: 4,
-                        filter: ['all', ['==', 'admin_level', 4], ['!=', 'maritime', 1]],
-                        paint: {
-                            'line-color': '#a89880',
-                            'line-width': 0.5
-                        }
-                    },
 
-                    // Major roads (subtle, high zoom only)
-                    {
-                        id: 'roads-major',
-                        type: 'line',
-                        source: 'openmaptiles',
-                        'source-layer': 'transportation',
-                        minzoom: 8,
-                        filter: ['in', 'class', 'motorway', 'trunk', 'primary'],
-                        paint: {
-                            'line-color': '#c8bfb0',
-                            'line-width': 0.5
-                        }
-                    },
-
-                    // Country labels
+                    // Country labels (all zooms)
                     {
                         id: 'label-country',
                         type: 'symbol',
                         source: 'openmaptiles',
                         'source-layer': 'place',
-                        minzoom: 2,
-                        maxzoom: 7,
                         filter: ['==', 'class', 'country'],
                         layout: {
                             'text-field': '{name:latin}',
                             'text-font': ['Noto Sans Regular'],
-                            'text-size': ['interpolate', ['linear'], ['zoom'], 2, 10, 6, 16],
+                            'text-size': ['interpolate', ['linear'], ['zoom'], 2, 10, 6, 16, 10, 20],
                             'text-transform': 'uppercase',
                             'text-letter-spacing': 0.1,
                             'text-max-width': 8
@@ -441,27 +420,6 @@
                             'text-color': '#5a4a3a',
                             'text-halo-color': 'rgba(232, 223, 208, 0.8)',
                             'text-halo-width': 1.5
-                        }
-                    },
-
-                    // Major city labels
-                    {
-                        id: 'label-city',
-                        type: 'symbol',
-                        source: 'openmaptiles',
-                        'source-layer': 'place',
-                        minzoom: 5,
-                        filter: ['in', 'class', 'city'],
-                        layout: {
-                            'text-field': '{name:latin}',
-                            'text-font': ['Noto Sans Regular'],
-                            'text-size': ['interpolate', ['linear'], ['zoom'], 5, 10, 10, 14],
-                            'text-max-width': 8
-                        },
-                        paint: {
-                            'text-color': '#6b5a4a',
-                            'text-halo-color': 'rgba(232, 223, 208, 0.8)',
-                            'text-halo-width': 1
                         }
                     }
                 ]
@@ -524,6 +482,8 @@
             style: mapStyles.satellite,
             center: [30, 20], // [lng, lat]
             zoom: 3,
+            minZoom: 2,
+            maxZoom: 10,
             doubleClickZoom: false
         });
 
