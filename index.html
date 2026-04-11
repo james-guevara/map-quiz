@@ -232,7 +232,7 @@
     <div id="style-switcher">
         <button class="style-btn active" data-style="satellite">Satellite</button>
         <button class="style-btn" data-style="terrain">Terrain</button>
-        <button class="style-btn" data-style="voyager">Colorful</button>
+        <button class="style-btn" data-style="watercolor">Watercolor</button>
         <button class="style-btn" data-style="dark">Dark</button>
     </div>
 
@@ -265,14 +265,14 @@
                 },
                 layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles' }]
             },
-            voyager: {
+            watercolor: {
                 version: 8,
                 sources: {
                     'raster-tiles': {
                         type: 'raster',
-                        tiles: ['https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'],
+                        tiles: ['https://tiles.stadiamaps.com/tiles/stamen_watercolor/{z}/{x}/{y}.jpg'],
                         tileSize: 256,
-                        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>'
+                        attribution: '&copy; <a href="https://stamen.com/">Stamen Design</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                     }
                 },
                 layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles' }]
