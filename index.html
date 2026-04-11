@@ -255,12 +255,8 @@
 
     <!-- Style Switcher -->
     <div id="style-switcher">
-        <button class="style-btn active" data-style="satellite">Satellite</button>
         <button class="style-btn" data-style="terrain">Terrain</button>
-        <button class="style-btn" data-style="watercolor">Watercolor</button>
-        <button class="style-btn" data-style="natural">Natural</button>
-        <button class="style-btn" data-style="dark">Dark</button>
-        <button class="style-btn" data-style="maptiler">MapTiler</button>
+        <button class="style-btn active" data-style="satellite">Satellite</button>
     </div>
 
     <!-- Toggle Quiz Button -->
@@ -429,54 +425,6 @@
                     }
                 ]
             },
-            watercolor: {
-                version: 8,
-                sources: {
-                    'raster-tiles': {
-                        type: 'raster',
-                        tiles: ['https://watercolormaps.collection.cooperhewitt.org/tile/watercolor/{z}/{x}/{y}.jpg'],
-                        tileSize: 256,
-                        attribution: '&copy; <a href="https://stamen.com/">Stamen Design</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                    }
-                },
-                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles', paint: { 'raster-fade-duration': 300 } }]
-            },
-            natural: {
-                version: 8,
-                sources: {
-                    'raster-tiles': {
-                        type: 'raster',
-                        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}'],
-                        tileSize: 256,
-                        attribution: '&copy; Esri, US National Park Service'
-                    }
-                },
-                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles', paint: { 'raster-fade-duration': 300 } }]
-            },
-            dark: {
-                version: 8,
-                sources: {
-                    'raster-tiles': {
-                        type: 'raster',
-                        tiles: ['https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'],
-                        tileSize: 256,
-                        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>'
-                    }
-                },
-                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles', paint: { 'raster-fade-duration': 300 } }]
-            },
-            maptiler: {
-                version: 8,
-                sources: {
-                    'raster-tiles': {
-                        type: 'raster',
-                        tiles: ['https://api.maptiler.com/maps/outdoor/256/{z}/{x}/{y}.png?key=' + MAPTILER_KEY],
-                        tileSize: 256,
-                        attribution: '&copy; <a href="https://www.maptiler.com/">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                    }
-                },
-                layers: [{ id: 'raster-layer', type: 'raster', source: 'raster-tiles', paint: { 'raster-fade-duration': 300 } }]
-            }
         };
 
         let currentStyleName = 'satellite';
@@ -829,16 +777,6 @@
                 }
             });
         });
-
-        // Disable MapTiler button if no API key
-        if (!MAPTILER_KEY) {
-            const mtBtn = document.querySelector('[data-style="maptiler"]');
-            if (mtBtn) {
-                mtBtn.disabled = true;
-                mtBtn.style.opacity = '0.35';
-                mtBtn.title = 'Needs API key — sign up free at maptiler.com';
-            }
-        }
 
         // Toggle quiz panel visibility
         const toggleBtn = document.getElementById('toggle-quiz');
