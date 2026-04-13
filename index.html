@@ -375,28 +375,7 @@
                         }
                     },
 
-                    // Country labels (priority by population)
-                    {
-                        id: 'ne-countries-label',
-                        type: 'symbol',
-                        source: 'ne-countries',
-                        layout: {
-                            'text-field': ['get', 'NAME'],
-                            'text-font': ['Noto Sans Regular'],
-                            'text-size': ['interpolate', ['linear'], ['zoom'], 2, 8, 5, 12, 10, 18],
-                            'text-transform': 'uppercase',
-                            'text-letter-spacing': 0.05,
-                            'text-max-width': 8,
-                            'text-allow-overlap': false,
-                            'text-ignore-placement': false,
-                            'symbol-sort-key': ['*', -1, ['get', 'POP_EST']]
-                        },
-                        paint: {
-                            'text-color': '#5a4a3a',
-                            'text-halo-color': 'rgba(212, 201, 168, 0.9)',
-                            'text-halo-width': 1.5
-                        }
-                    }
+                    // Country labels added dynamically after centroid computation
                 ]
             },
         };
@@ -422,6 +401,76 @@
             const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
             return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         }
+
+        // --- Compute country label centroids from NE countries GeoJSON ---
+        // MultiPolygons cause duplicate labels, so we compute one point per country
+        // using the centroid of the largest polygon in each MultiPolygon.
+        fetch('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson')
+            .then(r => r.json())
+            .then(countries => {
+                const points = countries.features.map(f => {
+                    let coords;
+                    if (f.geometry.type === 'Polygon') {
+                        coords = f.geometry.coordinates[0];
+                    } else if (f.geometry.type === 'MultiPolygon') {
+                        // Find the largest polygon by number of coordinates (proxy for area)
+                        let largest = f.geometry.coordinates[0][0];
+                        for (const poly of f.geometry.coordinates) {
+                            if (poly[0].length > largest.length) largest = poly[0];
+                        }
+                        coords = largest;
+                    }
+                    // Compute centroid of the polygon ring
+                    let sumLng = 0, sumLat = 0;
+                    for (const [lng, lat] of coords) { sumLng += lng; sumLat += lat; }
+                    const centroid = [sumLng / coords.length, sumLat / coords.length];
+                    return {
+                        type: 'Feature',
+                        geometry: { type: 'Point', coordinates: centroid },
+                        properties: { NAME: f.properties.NAME, POP_EST: f.properties.POP_EST }
+                    };
+                });
+                const labelData = { type: 'FeatureCollection', features: points };
+
+                // Add label source and layer when terrain style is active (or on style switch)
+                function addLabelLayer() {
+                    if (!map.getSource('country-labels')) {
+                        map.addSource('country-labels', { type: 'geojson', data: labelData });
+                    }
+                    if (!map.getLayer('ne-countries-label')) {
+                        map.addLayer({
+                            id: 'ne-countries-label',
+                            type: 'symbol',
+                            source: 'country-labels',
+                            layout: {
+                                'text-field': ['get', 'NAME'],
+                                'text-font': ['Noto Sans Regular'],
+                                'text-size': ['interpolate', ['linear'], ['zoom'], 2, 8, 5, 12, 10, 18],
+                                'text-transform': 'uppercase',
+                                'text-letter-spacing': 0.05,
+                                'text-max-width': 8,
+                                'text-allow-overlap': false,
+                                'text-ignore-placement': false,
+                                'symbol-sort-key': ['*', -1, ['get', 'POP_EST']]
+                            },
+                            paint: {
+                                'text-color': '#5a4a3a',
+                                'text-halo-color': 'rgba(212, 201, 168, 0.9)',
+                                'text-halo-width': 1.5
+                            }
+                        });
+                    }
+                }
+
+                // Store for use on style switches
+                window._countryLabelData = labelData;
+                window._addCountryLabels = addLabelLayer;
+
+                // Add now if terrain style is active
+                if (currentStyleName === 'terrain') {
+                    map.once('styledata', addLabelLayer);
+                }
+            });
 
         // --- Marker/layer management ---
         let markers = []; // MapLibre Marker instances
@@ -736,9 +785,12 @@
 
                 map.setStyle(mapStyles[styleName]);
 
-                // Restore view after style loads
+                // Restore view and re-add country labels after style loads
                 map.once('styledata', () => {
                     map.jumpTo({ center, zoom });
+                    if (styleName === 'terrain' && window._addCountryLabels) {
+                        window._addCountryLabels();
+                    }
                 });
 
                 // Re-add line source/layer if it was present
